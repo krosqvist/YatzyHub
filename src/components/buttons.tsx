@@ -4,7 +4,7 @@ export function Button(props: Omit<ComponentProps<"button">, "className">) {
   return (
     <button
       {...props}
-      className='rounded bg-primary p-2 text-white hover:opacity-90 disabled:opacity-50'
+      className='cursor-pointer rounded-lg bg-primary px-4 py-2.5 font-medium text-white transition hover:opacity-90 disabled:opacity-50'
     />
   );
 }

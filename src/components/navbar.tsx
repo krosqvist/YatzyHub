@@ -8,7 +8,7 @@ export function Navbar() {
     <header className='border-b'>
       <nav className='mx-auto flex max-w-4xl items-center gap-4 px-4 py-3'>
         <Link href='/' className='mr-auto text-lg font-bold'>
-          Yatzy
+          YatzyHub
         </Link>
         <Suspense>
           <NavLinks />
