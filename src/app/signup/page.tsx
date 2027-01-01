@@ -16,6 +16,16 @@ export default function SignUpPage() {
         name='email'
         type='email'
         autoComplete='email'
+        defaultValue={state.email}
+        required
+      />
+      <Input
+        label='Username'
+        name='username'
+        autoComplete='username'
+        defaultValue={state.username}
+        minLength={3}
+        maxLength={20}
         required
       />
       <Input

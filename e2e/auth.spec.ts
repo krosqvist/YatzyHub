@@ -2,7 +2,8 @@ import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 
 const PASSWORD = "correct-password";
-const newEmail = () => `${randomUUID()}@example.com`;
+const newEmail = () => `${randomUUID()}@gmail.com`;
+const newUsername = () => `test_${randomUUID().slice(0, 13).replace("-", "")}`;
 
 async function submit(
   page: Page,
@@ -15,9 +16,19 @@ async function submit(
   await page.getByRole("button", { name: button }).click();
 }
 
-async function signUp(page: Page, email: string) {
+async function submitSignup(
+  page: Page,
+  email: string,
+  username = newUsername(),
+  password = PASSWORD,
+) {
   await page.goto("/signup");
-  await submit(page, "Create account", email, PASSWORD);
+  await page.getByLabel("Username").fill(username);
+  await submit(page, "Create account", email, password);
+}
+
+async function signUp(page: Page, email: string, username = newUsername()) {
+  await submitSignup(page, email, username);
   await expect(page).toHaveURL("/lobby");
 }
 
@@ -28,9 +39,11 @@ async function logOut(page: Page) {
 
 test.describe("signup", () => {
   test("creates an account and opens the lobby", async ({ page }) => {
-    const email = newEmail();
-    await signUp(page, email);
-    await expect(page.getByText(`You are logged in as ${email}`)).toBeVisible();
+    const username = newUsername();
+    await signUp(page, newEmail(), username);
+    await expect(
+      page.getByText(`You are logged in as ${username}`),
+    ).toBeVisible();
   });
 
   test("rejects an email that is already used", async ({ page }) => {
@@ -38,15 +51,25 @@ test.describe("signup", () => {
     await signUp(page, email);
     await logOut(page);
 
-    await page.goto("/signup");
-    await submit(page, "Create account", email, PASSWORD);
+    await submitSignup(page, email);
     await expect(page.getByText("User already registered")).toBeVisible();
     await expect(page).toHaveURL("/signup");
   });
 
+  test("rejects a username that is taken, even in capitals", async ({
+    page,
+  }) => {
+    const username = newUsername();
+    await signUp(page, newEmail(), username);
+    await logOut(page);
+
+    await submitSignup(page, newEmail(), username.toUpperCase());
+    await expect(page.getByText("That username is taken.")).toBeVisible();
+    await expect(page).toHaveURL("/signup");
+  });
+
   test("does not submit a password under 8 characters", async ({ page }) => {
-    await page.goto("/signup");
-    await submit(page, "Create account", newEmail(), "short");
+    await submitSignup(page, newEmail(), newUsername(), "short");
     await expect(page.getByLabel("Password")).toBeFocused();
     await expect(page).toHaveURL("/signup");
   });
@@ -55,13 +78,16 @@ test.describe("signup", () => {
 test.describe("login", () => {
   test("opens the lobby with the right password", async ({ page }) => {
     const email = newEmail();
-    await signUp(page, email);
+    const username = newUsername();
+    await signUp(page, email, username);
     await logOut(page);
 
     await page.goto("/login");
     await submit(page, "Log in", email, PASSWORD);
     await expect(page).toHaveURL("/lobby");
-    await expect(page.getByText(`You are logged in as ${email}`)).toBeVisible();
+    await expect(
+      page.getByText(`You are logged in as ${username}`),
+    ).toBeVisible();
   });
 
   test("shows an error and keeps the email with a wrong password", async ({

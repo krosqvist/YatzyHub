@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
-export type FormState = { message?: string; email?: string };
+export type FormState = { message?: string; email?: string; username?: string };
 
 export async function login(
   _prev: FormState,
@@ -25,15 +25,30 @@ export async function signup(
   form: FormData,
 ): Promise<FormState> {
   const email = String(form.get("email"));
+  const username = String(form.get("username")).trim();
+  const fail = (message: string) => ({ message, email, username });
+
+  if (!/^[A-Za-z0-9ÅÄÖåäö_]{3,20}$/.test(username)) {
+    return fail("Invalid username.");
+  }
+
   const supabase = await createClient();
-  const { data, error } = await supabase.auth.signUp({
+  const { data: available, error: checkError } = await supabase.rpc(
+    "username_available",
+    {
+      name: username,
+    },
+  );
+  if (checkError) return fail("Something went wrong. Please try again.");
+  if (!available) return fail("That username is taken.");
+
+  const { error } = await supabase.auth.signUp({
     email,
     password: String(form.get("password")),
+    options: { data: { username } },
   });
 
-  if (error) return { message: error.message, email };
-  if (!data.session)
-    return { message: "Check your email to confirm your account." };
+  if (error) return fail(error.message);
   redirect("/lobby");
 }
 
