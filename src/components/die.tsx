@@ -37,7 +37,7 @@ export function Die({ value, held, disabled, onClick }: DieProps) {
           key={position}
           className={
             value && DOTS[value].includes(position)
-              ? "size-3 rounded-full bg-current"
+              ? "size-4 rounded-full bg-current"
               : ""
           }
         />

@@ -1,27 +1,49 @@
-import { CATEGORIES, score, type Category, type Scores } from "./yatzy";
+// A game for one or more players who share the same dice and take turns.
+// Every function returns a new game and never changes the old one.
+// Moves that aren't allowed return the same game, so nothing happens.
+
+import { CATEGORIES, score, totals, type Category, type Scores } from "./yatzy";
 
 export const ROLLS_PER_TURN = 3;
+export const MAX_PLAYERS = 5;
+
+export type Player = { name: string; scores: Scores };
 
 export type Game = {
+  players: Player[];
+  current: number;
   dice: number[];
   held: boolean[];
   rollsLeft: number;
-  scores: Scores;
 };
 
-const newTurn = (scores: Scores): Game => ({
+const newTurn = (players: Player[], current: number): Game => ({
+  players,
+  current,
   dice: [],
   held: [false, false, false, false, false],
   rollsLeft: ROLLS_PER_TURN,
-  scores,
 });
 
 const rollDie = () => Math.floor(Math.random() * 6) + 1;
 
-export const newGame = () => newTurn({});
+export const newGame = (names: string[]) =>
+  newTurn(
+    names.map((name) => ({ name, scores: {} })),
+    0,
+  );
 
 export const isFinished = (game: Game) =>
-  CATEGORIES.every((category) => category in game.scores);
+  game.players.every(({ scores }) =>
+    CATEGORIES.every((category) => category in scores),
+  );
+
+export function winners(game: Game): Player[] {
+  const best = Math.max(
+    ...game.players.map(({ scores }) => totals(scores).total),
+  );
+  return game.players.filter(({ scores }) => totals(scores).total === best);
+}
 
 export function roll(game: Game, die: () => number = rollDie): Game {
   if (game.rollsLeft === 0 || isFinished(game)) return game;
@@ -41,6 +63,14 @@ export function toggleHold(game: Game, index: number): Game {
 }
 
 export function choose(game: Game, category: Category): Game {
-  if (game.dice.length === 0 || category in game.scores) return game;
-  return newTurn({ ...game.scores, [category]: score(category, game.dice) });
+  const { players, current, dice } = game;
+  if (dice.length === 0 || category in players[current].scores) return game;
+
+  const points = score(category, dice);
+  const updated = players.map((player, i) =>
+    i === current
+      ? { ...player, scores: { ...player.scores, [category]: points } }
+      : player,
+  );
+  return newTurn(updated, (current + 1) % players.length);
 }
