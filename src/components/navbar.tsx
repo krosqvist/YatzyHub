@@ -10,6 +10,9 @@ export function Navbar() {
         <Link href='/' className='mr-auto text-lg font-bold'>
           YatzyHub
         </Link>
+        <Link href='/play' className='hover:underline'>
+          Play
+        </Link>
         <Suspense>
           <NavLinks />
         </Suspense>

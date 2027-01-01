@@ -9,7 +9,10 @@ export default function LoginPage() {
   const [state, action, pending] = useActionState(login, {});
 
   return (
-    <form action={action} className='flex flex-col gap-4'>
+    <form
+      action={action}
+      className='mx-auto flex w-full max-w-md flex-col gap-4'
+    >
       <h1 className='text-2xl font-bold'>Log in</h1>
       <Input
         label='Email'
