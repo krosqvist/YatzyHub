@@ -8,3 +8,9 @@ export function supabaseEnv() {
   }
   return { url, key };
 }
+
+export function supabaseSecretKey() {
+  const secretKey = process.env.SUPABASE_SECRET_KEY;
+  if (!secretKey) throw new Error("Missing SUPABASE_SECRET_KEY");
+  return secretKey;
+}
