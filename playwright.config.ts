@@ -5,8 +5,11 @@ if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
 const url = process.env.TEST_SUPABASE_URL;
 const key = process.env.TEST_SUPABASE_PUBLISHABLE_KEY;
-if (!url || !key) {
-  throw new Error("Missing TEST_SUPABASE_URL or TEST_SUPABASE_PUBLISHABLE_KEY");
+const secretKey = process.env.TEST_SUPABASE_SECRET_KEY;
+if (!url || !key || !secretKey) {
+  throw new Error(
+    "Missing TEST_SUPABASE_URL, TEST_SUPABASE_PUBLISHABLE_KEY or TEST_SUPABASE_SECRET_KEY",
+  );
 }
 
 const APP = "http://localhost:3100";
@@ -21,6 +24,7 @@ export default defineConfig({
     env: {
       NEXT_PUBLIC_SUPABASE_URL: url,
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: key,
+      SUPABASE_SECRET_KEY: secretKey,
     },
   },
 });
