@@ -35,7 +35,7 @@ export default function SignUpPage() {
         label='Password'
         name='password'
         type='password'
-        autoComplete='current-password'
+        autoComplete='new-password'
         minLength={8}
         required
       />

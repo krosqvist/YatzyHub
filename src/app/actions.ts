@@ -29,7 +29,9 @@ export async function signup(
   const fail = (message: string) => ({ message, email, username });
 
   if (!/^[A-Za-z0-9ÅÄÖåäö_]{3,20}$/.test(username)) {
-    return fail("Invalid username.");
+    return fail(
+      "Username can not contain special characters and length should be 3-20.",
+    );
   }
 
   const supabase = await createClient();

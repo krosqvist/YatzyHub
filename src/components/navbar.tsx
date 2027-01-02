@@ -6,7 +6,7 @@ import { getUser } from "@/lib/auth";
 export function Navbar() {
   return (
     <header className='border-b'>
-      <nav className='mx-auto flex max-w-4xl items-center gap-4 px-4 py-3'>
+      <nav className='mx-auto flex max-w-7xl items-center gap-4 px-4 py-3'>
         <Link href='/' className='mr-auto text-lg font-bold'>
           YatzyHub
         </Link>

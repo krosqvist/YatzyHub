@@ -25,7 +25,11 @@ export default function PlayPage() {
 
   return (
     <div className='grid items-start gap-6 md:grid-cols-[4fr_3fr] md:gap-10'>
-      <div className='flex flex-col gap-6 md:sticky md:top-8'>
+      <Scorecard
+        game={game}
+        onChoose={(category) => setGame(choose(game, category))}
+      />
+      <div className='sticky bottom-0 flex flex-col gap-4 bg-background py-4 md:bottom-8 md:gap-6 md:self-end md:py-0'>
         {isFinished(game) ? (
           <>
             <h1 className='text-2xl font-bold'>{resultText(game)}</h1>
@@ -70,12 +74,6 @@ export default function PlayPage() {
           </>
         )}
       </div>
-      <div className='md:order-first'>
-        <Scorecard
-          game={game}
-          onChoose={(category) => setGame(choose(game, category))}
-        />
-      </div>
     </div>
   );
 }
@@ -89,7 +87,7 @@ function resultText(game: Game) {
   const points = totals(best[0].scores).total;
   if (game.players.length === 1) return `You scored ${points} points!`;
   if (best.length === 1) return `${best[0].name} wins with ${points} points!`;
-  return `It’s a tie at ${points} points: ${best.map(({ name }) => name).join(", ")}`;
+  return `It's a tie at ${points} points: ${best.map(({ name }) => name).join(", ")}`;
 }
 
 function hint(rollsLeft: number) {
